@@ -1,0 +1,16 @@
+[project]
+name = "maintidoc"
+version = "0.1.0"
+description = "Assistant documentaire pour la maintenance de pompes et de compresseurs"
+requires-python = ">=3.12,<3.13"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: necessite Qdrant, Ollama et l'index"]

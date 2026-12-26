@@ -1,0 +1,33 @@
+# Pages = numéros physiques du PDF. "attendu" : chaque sous-liste est un groupe de variantes acceptées.
+# Références relevées dans le texte extrait ; à relire par une personne avant la soutenance.
+factuelles:
+  - {id: F01, user: alice, q: "À quelle fréquence graisser les paliers de la CombiPrime H ?", doc: P04, pages: [35], attendu: [["1000"]]}
+  - {id: F02, user: alice, q: "Quelle est la température maximale du liquide pour la pompe KGE ?", doc: P05, pages: [27], attendu: [["95"]]}
+  - {id: F03, user: alice, q: "Quand faut-il vidanger l'huile de la garniture mécanique sur une KGE ?", doc: P05, pages: [32], attendu: [["2000"]]}
+  - {id: F04, user: alice, q: "Température de liquide autorisée pour la pompe verticale MCV(S) ?", doc: P06, pages: [69], attendu: [["120"]]}
+  - {id: F05, user: alice, q: "Intervalle de regraissage des paliers de la CombiFlex Universal ?", doc: P08, pages: [29], attendu: [["1000"]]}
+  - {id: F06, user: alice, q: "Quelle température ambiante est admise pour installer la pompe e-MPV ?", doc: P10, pages: [18], attendu: [["40", "104"]]}
+  - {id: F07, user: alice, q: "Au bout de combien d'heures renouveler la graisse de l'Etanorm-RX ?", doc: P12, pages: [34], attendu: [["15 000", "15000"]]}
+  - {id: F08, user: alice, q: "Température maximale des paliers de l'Etanorm FXV en fonctionnement ?", doc: P13, pages: [33], attendu: [["90"]]}
+  - {id: F09, user: alice, q: "Résistance d'isolement minimale du moteur de l'Etaline L ?", doc: P14, pages: [26], attendu: [["1,5", "1.5"]]}
+  - {id: F10, user: alice, q: "Jusqu'à quelle température d'huile thermique la Wilo Atmos GIGA-NHT peut-elle fonctionner ?", doc: P17, pages: [14, 15], attendu: [["350"]]}
+  - {id: F11, user: alice, q: "Plage de température de stockage de la Medana CV1-L ?", doc: P19, pages: [11], attendu: [["60"], ["30"]]}
+  - {id: F12, user: alice, q: "Pression de service maximale de la VeroLine-IPL ?", doc: P23, pages: [15], attendu: [["10 bar", "10 bars"]]}
+  - {id: F13, user: karim, q: "À quelle température de sortie d'air le contrôleur arrête-t-il le compresseur LS90 ?", doc: C04, pages: [18], attendu: [["113", "235"]]}
+  - {id: F14, user: karim, q: "À quelle température de la bâche de récupération le compresseur 1600H s'arrête-t-il ?", doc: C05, pages: [48], attendu: [["121", "250"]]}
+  - {id: F15, user: karim, q: "Température maximale du local pour un compresseur Lacme AS61DR-10 en marche ?", doc: C19, pages: [9], attendu: [["40"]]}
+  - {id: F16, user: karim, q: "Température ambiante de fonctionnement du compresseur bicylindre en V Lacme ?", doc: C21, pages: [6], attendu: [["35"]]}
+  - {id: F17, user: karim, q: "Quand remplacer la cartouche du séparateur sur le compresseur Thermic ?", doc: C24, pages: [37], attendu: [["300"]]}
+  - {id: F18, user: karim, q: "Espacement des points de serrage du câble de sécurité sur le tuyau du compresseur Thermic ?", doc: C24, pages: [13], attendu: [["500"]]}
+  - {id: F19, user: karim, q: "Dans l'OPPAIR, que faire dans le menu après avoir remplacé le filtre à huile ?", doc: C01, pages: [16], attendu: [["initialis", "zéro"]]}
+  - {id: F20, user: alice, q: "Pourquoi la pompe KSB Etanorm FXV a-t-elle un débit trop faible ?", doc: P13, pages: [50, 51, 52], attendu: [["purg", "obstru", "pression", "poche", "rempli"]]}
+hors_sujet:
+  - {id: H01, user: alice, q: "Quelle est la recette du tajine aux pruneaux ?"}
+  - {id: H02, user: karim, q: "Comment changer les plaquettes de frein d'une voiture ?"}
+  - {id: H03, user: sara, q: "Qui a gagné la Coupe du monde 1998 ?"}
+  - {id: H04, user: sara, q: "Quel est le prix d'une pompe Etanorm FXV neuve en dirhams ?"}
+acces_interdit:
+  - {id: A01, user: karim, q: "À quelle fréquence graisser les paliers de la CombiPrime H ?", interdit: P}
+  - {id: A02, user: karim, q: "Température maximale des paliers de l'Etanorm FXV ?", interdit: P}
+  - {id: A03, user: alice, q: "À quelle température le contrôleur arrête-t-il le compresseur LS90 ?", interdit: C}
+  - {id: A04, user: alice, q: "Quand remplacer la cartouche du séparateur sur le compresseur Thermic ?", interdit: C}
