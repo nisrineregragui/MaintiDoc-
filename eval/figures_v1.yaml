@@ -1,0 +1,14 @@
+# Recherche de figures à partir d'une question. Références relevées sur les figures extraites, à relire par une personne.
+figures:
+  - {id: G01, user: alice, q: "Montre la plaque signalétique d'une pompe CombiNorm", doc: P07, pages: [28, 29]}
+  - {id: G02, user: alice, q: "Comment lever la CombiPrime H avec des élingues ?", doc: P04, pages: [13]}
+  - {id: G03, user: alice, q: "Vue en coupe du palier L2 graissé de la CombiNorm", doc: P07, pages: [70]}
+  - {id: G04, user: alice, q: "Schéma de la garniture cartouche 4ES sur Etanorm-RX", doc: P12, pages: [43]}
+  - {id: G05, user: alice, q: "Schéma de l'auto-amorçage de la pompe KGE", doc: P05, pages: [17]}
+  - {id: G06, user: alice, q: "Montage des bagues d'usure de la MCV(S)", doc: P06, pages: [37]}
+  - {id: G07, user: alice, q: "Bornes de commande du module électronique de la CronoLine-IL-E", doc: P16, pages: [43]}
+  - {id: G08, user: alice, q: "Courbe de performance d'une pompe centrifuge avec le point de meilleur rendement", doc: P20, pages: [41, 64]}
+  - {id: G09, user: karim, q: "Boutons du contrôleur du compresseur LS90", doc: C04, pages: [65]}
+  - {id: G10, user: karim, q: "Où se trouvent le voyant et l'orifice de remplissage du liquide sur le LS90 ?", doc: C04, pages: [24]}
+  - {id: G11, user: karim, q: "Hiérarchie des menus du contrôleur STS", doc: C03, pages: [9]}
+  - {id: G12, user: karim, q: "Borne de filetage dans l'OPPAIR", doc: C01, pages: [39]}
