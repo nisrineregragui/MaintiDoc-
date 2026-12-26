@@ -16,7 +16,7 @@ Il ne pilote aucune machine, ne garantit aucun diagnostic et ne remplace ni les 
 | Équipements | Pompes centrifuges et compresseurs d'air |
 | Corpus | 40 documents réels proposés, voir `corpus/liste_documents.csv` |
 | Langues | Questions et réponses en français, corpus français et anglais |
-| Interfaces | Streamlit et bot Telegram |
+| Interfaces | Streamlit et bot Discord |
 | Données simulées | Équipements, interventions, tickets et comptes |
 | Hors périmètre | Pilotage, diagnostic garanti, intervention autonome |
 
@@ -31,7 +31,7 @@ Il ne pilote aucune machine, ne garantit aucun diagnostic et ne remplace ni les 
 
 ```mermaid
 flowchart TD
-  UI[Streamlit / Telegram] --> API[FastAPI : identité, droits, quotas]
+  UI[Streamlit / Discord] --> API[FastAPI : identité, droits, quotas]
   API --> G[Workflow LangGraph]
   G --> R[RAG : texte et images]
   G --> V[Qwen2.5-VL]
