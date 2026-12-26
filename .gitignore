@@ -1,0 +1,10 @@
+.venv/
+.cache/
+.env
+corpus/pdf/
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/
+*.egg-info/

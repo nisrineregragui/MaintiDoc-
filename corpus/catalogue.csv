@@ -1,0 +1,41 @@
+document_id;famille;fabricant;modele;titre;version;langue
+P03;pompe;Grundfos;LS;Notice d'installation et de fonctionnement LS;99536991;fr
+P04;pompe;Johnson Pump;CombiPrime H;Manuel d'utilisation CombiPrime H;CH/FR (2502) 5.7;fr
+P05;pompe;Johnson Pump;KGE;Manuel d'utilisation KGE;KGE/FR (2502) 7.0;fr
+P06;pompe;Johnson Pump;MCV(S);Manuel d'utilisation MCV(S);MCV/FR (2502) 4.6;fr
+P07;pompe;Johnson Pump;CombiNorm;Manuel d'utilisation CombiNorm;CN/FR (2502) 7.0;fr
+P08;pompe;Johnson Pump;CombiFlex Universal;Manuel d'utilisation CombiFlex Universal;CFU/FR (2502) 4.4;fr
+P09;pompe;Johnson Pump;CombiLine - CombiBlocHorti;Manuel d'utilisation CombiLine - CombiBlocHorti;CL-CBH/FR (2502) 7.8;fr
+P10;pompe;Goulds Water Technology;e-MPV;Manuel d'instructions e-MPV;P7000004 Rev 1;fr
+P11;pompe;Pentair Hypro;L-1561;Manuel pompes centrifuges Hypro;L-1561 1/15;fr
+P12;pompe;KSB;Etanorm-RX;Notice de service Etanorm-RX;2017-12;fr
+P13;pompe;KSB;Etanorm FXV;Notice de service Etanorm FXV;non precisee;fr
+P14;pompe;KSB;Etaline L;Notice de service Etaline L;non precisee;fr
+P15;pompe;KSB;Etanorm-R;Livret technique Etanorm-R;non precisee;fr
+P16;pompe;Wilo;CronoLine-IL-E / CronoTwin-DL-E / CronoBloc-BL-E;Notice de montage Wilo CronoLine-IL-E;2234255 Ed.01/2024-02;fr
+P17;pompe;Wilo;Atmos GIGA-NHT;Notice de montage Wilo-Atmos GIGA-NHT;8249758 Ed.01/2023-10;fr
+P19;pompe;Wilo;Medana CV1-L;Notice de montage Wilo-Medana CV1-L;4272443 Ed.01/2025-11;fr
+P20;pompe;US DOE;pompes (general);Improving Pumping System Performance;Second Edition;en
+P21;pompe;US DOE;pompes (general);Pump Selection Considerations;Tip Sheet 2, 2005-10;en
+P22;pompe;US DOE;pompes (general);Test for Pumping System Efficiency;Tip Sheet 4, 2005-09;en
+P23;pompe;Wilo;VeroLine-IPL / VeroTwin-DPL;Notice de montage Wilo VeroLine-IPL;2234248 Ed.01/2024-04;fr
+C01;compresseur;OPPAIR;compresseur a vis;Manuel de l'utilisateur OPPAIR;non precisee;fr
+C03;compresseur;Sullair;controleur STS;Manuel du controleur STS;02250247-534 R00;fr
+C04;compresseur;Sullair;LS90 / LS110;Manuel de l'utilisateur LS90-LS110;02250241-714 R09;fr
+C05;compresseur;Sullair;1600H;Manuel compresseur mobile 1600H;02250250-334 R02;fr
+C06;compresseur;Sullair;1600H gestion des condensats;Systeme de gestion des condensats 1600H;02250263-586 R01;fr
+C16;compresseur;Chicago Pneumatic;compresseur mobile;Guide pour un compresseur qui dure;non precisee;fr
+C17;compresseur;US DOE;air comprime (general);Improving Compressed Air System Performance;Third Edition;en
+C18;compresseur;US DOE;air comprime (general);Alternative Strategies for Low-Pressure End Uses;Tip Sheet 11, 2004-08;en
+C19;compresseur;Lacme;AS51DR-10 / AS61DR-10 / AS V51DR-10 / AS V61DR-10;Mode d'emploi compresseur a vis silencieux;9828093271 03/2020;fr
+C20;compresseur;Lacme;462550;Notice compresseur a piston 462550;non precisee;fr
+C21;compresseur;Lacme;460600 bicylindre;Notice compresseur bicylindre en V;non precisee;fr
+C22;compresseur;Lacme;461000 monocylindre;Notice compresseur monocylindre;non precisee;fr
+C23;compresseur;EPFL;compresseur d'atelier;Fiche securite compresseur;non precisee;fr
+C24;compresseur;Thermic;330476;Notice compresseur Thermic;non precisee;fr
+C25;compresseur;US DOE;mecanique (general);DOE Fundamentals Handbook Mechanical Science vol. 2;DOE-HDBK-1018/2-93;en
+C26;compresseur;US DOE;air comprime (general);Determine the Cost of Compressed Air;Tip Sheet 1, 2004-08;en
+C27;compresseur;US DOE;air comprime (general);Minimize Compressed Air Leaks;Tip Sheet 3, 2004-08;en
+C28;compresseur;US DOE;air comprime (general);Analyzing Your Compressed Air System;Tip Sheet 4, 2004-08;en
+C29;compresseur;US DOE;air comprime (general);Stabilizing System Pressure;Tip Sheet 8, 2004-08;en
+C30;compresseur;US DOE;air comprime (general);Engineer End Uses for Maximum Efficiency;Tip Sheet 10, 2004-08;en

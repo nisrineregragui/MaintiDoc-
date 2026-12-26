@@ -1,0 +1,41 @@
+﻿id;famille;source;reference;langue;taille_mo;droits;url
+P03;pompe;Grundfos;LS;fr;4.0;protege, conditions a confirmer, usage local sans redistribution;https://api.grundfos.com/literature/Grundfosliterature-5995166.pdf
+P04;pompe;SPX Johnson Pump;CH;fr;3.5;protege, conditions a confirmer, usage local sans redistribution;https://www.spxflow.com/assets/pdf/johnson-pump-im-ch-fr.pdf
+P05;pompe;SPX Johnson Pump;KGE;fr;4.0;protege, conditions a confirmer, usage local sans redistribution;https://www.spxflow.com/assets/pdf/johnson-pump-im-kge-fr.pdf
+P06;pompe;SPX Johnson Pump;MCV;fr;2.3;protege, conditions a confirmer, usage local sans redistribution;https://www.spxflow.com/assets/pdf/johnson-pump-im-mcv-fr.pdf
+P07;pompe;SPX Johnson Pump;CN;fr;11.5;protege, conditions a confirmer, usage local sans redistribution;https://www.spxflow.com/assets/pdf/johnson-pump-im-cn-fr.pdf
+P08;pompe;SPX Johnson Pump;CFU;fr;5.8;protege, conditions a confirmer, usage local sans redistribution;https://www.spxflow.com/assets/pdf/johnson-pump-im-cfu-fr.pdf
+P09;pompe;SPX Johnson Pump;CL/CBH;fr;3.0;protege, conditions a confirmer, usage local sans redistribution;https://www.spxflow.com/assets/pdf/johnson-pump-im-cl-cbh-fr.pdf
+P10;pompe;Xylem Goulds;e-MPV;fr;2.9;protege, conditions a confirmer, usage local sans redistribution;https://prod.xylem.com/siteassets/brand/goulds-water-technology/resources/manual/p7000004_rev-1_fr-ca_02-2022_e-mpv.pdf
+P11;pompe;Pentair Hypro;L-1561;fr;3.9;protege, conditions a confirmer, usage local sans redistribution;https://www.pentair.com/content/dam/extranet/web/nam/hypro/manuals/L-1561_1-15_FR-FR.pdf
+P12;pompe;KSB;Etanorm-RX;fr;8.5;protege, conditions a confirmer, usage local sans redistribution;https://www.motralec.com/public/fichiers/docs/Ksb-ETANORM-RX.pdf
+P13;pompe;KSB;Etanorm FXV;fr;2.0;protege, conditions a confirmer, usage local sans redistribution;https://www.motralec.com/public/fichiers/docs/Ksb-ETANORM-FXV.pdf
+P14;pompe;KSB;Etaline L;fr;2.2;protege, conditions a confirmer, usage local sans redistribution;https://www.motralec.com/public/fichiers/docs/Ksb-ETALINE-L.pdf
+P15;pompe;KSB;Etanorm R;fr;3.9;protege, conditions a confirmer, usage local sans redistribution;https://www.motralec.com/public/fichiers/docs/Ksb-ETANORM-R.pdf
+P16;pompe;Wilo;wilo678472;fr;13.6;protege, conditions a confirmer, usage local sans redistribution;https://cms.media.wilo.com/dcidocpfinder/wilo678472/8985368/wilo678472.pdf
+P17;pompe;Wilo;wilo634452;fr;5.1;protege, conditions a confirmer, usage local sans redistribution;https://cms.media.wilo.com/dcidocpfinder/wilo634452/8374621/wilo634452.pdf
+P19;pompe;Wilo;wilo765925;fr;6.5;protege, conditions a confirmer, usage local sans redistribution;https://cms.media.wilo.com/dcidocpfinder/wilo765925/10723754/wilo765925.pdf
+P20;pompe;US DOE;Pumping sourcebook;en;3.3;copie libre selon energy.gov, hors elements de tiers;https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf
+P21;pompe;US DOE;Pump selection;en;0.2;copie libre selon energy.gov, hors elements de tiers;https://www.energy.gov/sites/prod/files/2014/05/f16/pump_selection.pdf
+P22;pompe;US DOE;Test pumping system;en;0.2;copie libre selon energy.gov, hors elements de tiers;https://www.energy.gov/sites/prod/files/2014/05/f16/test_pumping_system__pumping_systemts4.pdf
+P23;pompe;Wilo;wilo681375;fr;6.8;protege, conditions a confirmer, usage local sans redistribution;https://cms.media.wilo.com/dcidocpfinder/wilo681375/9242172/wilo681375.pdf
+C01;compresseur;OPPAIR;compresseur a vis;fr;2.3;protege, conditions a confirmer, usage local sans redistribution;https://www.oppaircompressor.com/uploads/Manuel-dutilisation-OPPAIR.pdf
+C03;compresseur;Sullair;controleur STS;fr;2.9;protege, conditions a confirmer, usage local sans redistribution;https://www.sullair.com/sites/default/files/support/products/manuals/02250247-534(r00).pdf
+C04;compresseur;Sullair;LS90-LS110;fr;3.8;protege, conditions a confirmer, usage local sans redistribution;https://www.sullair.com/sites/default/files/support/products/manuals/02250241-714(r09).pdf
+C05;compresseur;Sullair;1600H;fr;5.3;protege, conditions a confirmer, usage local sans redistribution;https://sullair.com/sites/default/files/support/products/manuals/02250250-334(r02).pdf
+C06;compresseur;Sullair;02250263-586;fr;3.6;protege, conditions a confirmer, usage local sans redistribution;https://sullair.com/sites/default/files/support/products/manuals/02250263-586(r01).pdf
+C16;compresseur;Chicago Pneumatic;guide entretien;fr;;protege, conditions a confirmer, usage local sans redistribution;https://power-technique.cp.com/content/dam/brands/Chicago%20Pneumatic/construction-technique/portable-air-division/documents/ebook/Guide%20for%20longest-lasting%20compressor%20-%20fr.pdf
+C17;compresseur;US DOE;Compressed air sourcebook v3;en;2.7;copie libre selon energy.gov, hors elements de tiers;https://www.energy.gov/sites/prod/files/2016/03/f30/Improving%20Compressed%20Air%20Sourcebook%20version%203.pdf
+C18;compresseur;US DOE;Tip sheet 11;en;0.2;copie libre selon energy.gov, hors elements de tiers;https://www1.eere.energy.gov/manufacturing/tech_assistance/pdfs/compressed_air11.pdf
+C19;compresseur;Bati-Avenue (distributeur);469854_NU01_5c7d;fr;5.2;protege, conditions a confirmer, usage local sans redistribution;https://www.bati-avenue.com/media/akeneo_connector/media_files/4/6/469854_NU01_5c7d.pdf
+C20;compresseur;Bati-Avenue (distributeur);462550_NU01_5377;fr;1.8;protege, conditions a confirmer, usage local sans redistribution;https://bati-avenue.com/media/akeneo_connector/media_files/4/6/462550_NU01_5377.pdf
+C21;compresseur;Bati-Avenue (distributeur);460600_NU01_c16d;fr;2.1;protege, conditions a confirmer, usage local sans redistribution;https://bati-avenue.com/media/akeneo_connector/media_files/4/6/460600_NU01_c16d.pdf
+C22;compresseur;Bati-Avenue (distributeur);461000_NU01_8dfe;fr;1.4;protege, conditions a confirmer, usage local sans redistribution;https://www.bati-avenue.com/media/akeneo_connector/media_files/4/6/461000_NU01_8dfe.pdf
+C23;compresseur;EPFL;Compresseur;fr;1.7;protege, conditions a confirmer, usage local sans redistribution;https://make.epfl.ch/storage/media/896/Compresseur.pdf
+C24;compresseur;RL Distrib (distributeur);330476;fr;4.3;protege, conditions a confirmer, usage local sans redistribution;https://www.rldistrib.com/application/fichiers/articles/pdf/330476-fiche2.pdf
+C25;compresseur;US DOE;DOE-HDBK-1018/2-93;en;3.1;copie libre selon energy.gov, hors elements de tiers;https://www.energy.gov/documents/doe-hdbk-1018-93vol2
+C26;compresseur;US DOE;Tip sheet 1;en;0.3;copie libre selon energy.gov, hors elements de tiers;https://www1.eere.energy.gov/manufacturing/tech_assistance/pdfs/compressed_air1.pdf
+C27;compresseur;US DOE;Tip sheet 3;en;0.3;copie libre selon energy.gov, hors elements de tiers;https://www1.eere.energy.gov/manufacturing/tech_assistance/pdfs/compressed_air3.pdf
+C28;compresseur;US DOE;Tip sheet 4;en;0.3;copie libre selon energy.gov, hors elements de tiers;https://www1.eere.energy.gov/manufacturing/tech_assistance/pdfs/compressed_air4.pdf
+C29;compresseur;US DOE;Tip sheet 8;en;0.3;copie libre selon energy.gov, hors elements de tiers;https://www1.eere.energy.gov/manufacturing/tech_assistance/pdfs/compressed_air8.pdf
+C30;compresseur;US DOE;Tip sheet 10;en;0.3;copie libre selon energy.gov, hors elements de tiers;https://www1.eere.energy.gov/manufacturing/tech_assistance/pdfs/compressed_air10.pdf
