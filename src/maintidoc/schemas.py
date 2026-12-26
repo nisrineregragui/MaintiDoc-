@@ -15,7 +15,7 @@ class DraftAnswer(BaseModel):
 
     status: Status
     answer: str
-    citations: list[DraftCitation] = Field(default_factory=list, max_length=5)
+    citations: list[DraftCitation] = Field(max_length=4)
     clarification_question: str | None = None
 
 

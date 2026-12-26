@@ -1,4 +1,4 @@
-name: maintidoc
+name: maintidoc-app
 services:
   qdrant:
     image: qdrant/qdrant:v1.16.2
@@ -8,3 +8,4 @@ services:
     restart: unless-stopped
 volumes:
   qdrant_data:
+    name: maintidoc_qdrant_data

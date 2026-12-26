@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     ollama_url: str = "http://127.0.0.1:11434"
     collection: str = "maintidoc_text_v1"
     embed_model: str = "bge-m3"
-    llm_model: str = "qwen2.5vl:3b"
+    llm_model: str = "qwen2.5:3b"
 
     chunk_chars: int = 1200
     chunk_overlap: int = 150

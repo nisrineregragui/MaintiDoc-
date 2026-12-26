@@ -17,7 +17,7 @@ uv venv --python 3.12 .venv
 uv pip install --python .venv\Scripts\python.exe -r requirements.lock
 uv pip install --python .venv\Scripts\python.exe --no-deps -e .
 ollama pull bge-m3
-ollama pull qwen2.5vl:3b
+ollama pull qwen2.5:3b
 .venv\Scripts\python.exe scripts\init_env.py
 .venv\Scripts\python.exe scripts\download_corpus.py
 docker compose up -d

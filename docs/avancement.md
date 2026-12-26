@@ -12,7 +12,7 @@
 
 - [x] L1.1 Note de cadrage et architecture
 - [x] L1.2 Pipeline d'ingestion (40 documents, 4 588 passages)
-- [ ] L1.3 Index Qdrant (calcul en cours)
+- [x] L1.3 Index Qdrant (4 588 passages, bonne page dans les 5 premiers résultats pour 19 questions sur 20)
 - [ ] L1.4 API et chaîne RAG (code écrit, réponses pas encore mesurées)
 - [ ] L1.5 Interface Streamlit (connexion testée, questions pas encore)
 - [ ] L1.6 Rapport de tests documentaires et d'accès
