@@ -1,20 +1,27 @@
 """API FastAPI : identité, droits, quota, questions et affichage des pages citées."""
+import hmac
 import logging
+import re
 import time
 from collections import defaultdict, deque
 from functools import lru_cache
-from typing import Annotated
+from typing import Annotated, Literal
 
 import pymupdf
-from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Response, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
 from . import auth
-from .catalogue import PDF_DIR, Doc, load_catalogue
-from .config import Settings, get_settings
+from .catalogue import PDF_DIR, Doc, Equipment, load_catalogue, load_equipment
+from .config import ROOT, Settings, get_settings
+from .links import Links
+from .mcp_client import ToolRefused
 from .rag import RagService
-from .schemas import Answer, AskRequest
+from .agent import Agent, DecisionError
+from .schemas import AgentReply, AgentRequest, Answer, AskRequest, DecisionRequest, PhotoDescription
+from .vision import MAX_BYTES, BadImage, open_photo, read_text
+from .vlm import Busy, Empty, describe
 
 log = logging.getLogger("maintidoc")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -31,6 +38,11 @@ settings_dep = lru_cache(get_settings)
 @lru_cache
 def rag_dep() -> RagService:
     return RagService(settings_dep())
+
+
+@lru_cache
+def agent_dep() -> Agent:
+    return Agent(settings_dep(), rag_dep())
 
 
 SettingsDep = Annotated[Settings, Depends(settings_dep)]
@@ -98,21 +110,173 @@ def page_image(document_id: str, page: int, user: UserDep) -> Response:
     return Response(png, media_type="image/png", headers={"Cache-Control": "private, no-store"})
 
 
-@app.post("/ask")
-def ask(req: AskRequest, user: UserDep, s: SettingsDep, rag: Annotated[RagService, Depends(rag_dep)]) -> Answer:
-    if len(req.question) > s.max_question_chars:
+@app.get("/figures/{element_id}")
+def figure_image(element_id: str, user: UserDep) -> Response:
+    if not re.fullmatch(r"[A-Z]\d{2}_p\d{1,4}_f\d{1,3}", element_id):
+        raise HTTPException(404, "Figure introuvable")
+    allowed_doc(element_id.split("_")[0], user)
+    path = ROOT / "data" / "figures" / f"{element_id}.png"
+    if not path.is_file():
+        raise HTTPException(404, "Figure introuvable")
+    return Response(path.read_bytes(), media_type="image/png", headers={"Cache-Control": "private, no-store"})
+
+
+def check_question(question: str, document_id: str | None, user: auth.User, s: Settings) -> None:
+    """Contrôles communs aux questions avec ou sans photo : longueur, droits, puis quota."""
+    if len(question) > s.max_question_chars:
         raise HTTPException(422, f"Question limitée à {s.max_question_chars} caractères")
-    if req.document_id:
-        allowed_doc(req.document_id, user)
+    if document_id:
+        allowed_doc(document_id, user)
     calls = _calls[user.username]
     if over_limit(calls, s.questions_per_hour, 3600):
         raise HTTPException(429, "Quota horaire atteint")
     calls.append(time.monotonic())
+
+
+def answer(run, user: auth.User):
     try:
-        res = rag.ask(req.question, user.groups, req.document_id)
+        full = run()
     except Exception as e:  # le détail reste hors de la réponse, sans contenu brut dans le journal
         log.error("echec_reponse user=%s type=%s", user.username, type(e).__name__)
         raise HTTPException(503, "Service de réponse indisponible ou trop lent") from e
-    log.info("question user=%s status=%s citations=%d duree=%.1fs", user.username, res.status,
-             len(res.citations), res.trace.get("total_s", 0))
+    res = full.answer if isinstance(full, AgentReply) else full
+    log.info("question user=%s status=%s citations=%d photo=%s duree=%.1fs", user.username, res.status,
+             len(res.citations), res.photo is not None, res.trace.get("total_s", 0))
+    return full
+
+
+@app.post("/ask")
+def ask(req: AskRequest, user: UserDep, s: SettingsDep, rag: Annotated[RagService, Depends(rag_dep)]) -> Answer:
+    check_question(req.question, req.document_id, user, s)
+    return answer(lambda: rag.ask(req.question, user.groups, req.document_id), user)
+
+
+def received_photo(photo: UploadFile):
+    try:
+        return open_photo(photo.file.read(MAX_BYTES + 1))  # la photo n'est jamais écrite sur le disque
+    except BadImage as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@app.post("/ask-photo")
+def ask_photo(user: UserDep, s: SettingsDep, rag: Annotated[RagService, Depends(rag_dep)],
+              photo: Annotated[UploadFile, File()], question: Annotated[str, Form(min_length=3)],
+              document_id: Annotated[str | None, Form()] = None) -> Answer:
+    check_question(question, document_id, user, s)
+    img = received_photo(photo)
+    return answer(lambda: rag.ask_photo(question, img, user.groups, document_id), user)
+
+
+@app.post("/describe-photo")
+def describe_photo(user: UserDep, s: SettingsDep, photo: Annotated[UploadFile, File()]) -> PhotoDescription:
+    """Description par le modèle de vision : information affichée, sans effet sur les droits, la recherche ou les tickets."""
+    check_question("", None, user, s)
+    img = received_photo(photo)
+    try:
+        res = describe(img, s)
+    except Empty as e:
+        raise HTTPException(422, "L'image est vide ou trop sombre pour être décrite") from e
+    except Busy as e:
+        raise HTTPException(429, "Une description est déjà en cours, réessayez dans une minute") from e
+    except Exception as e:
+        log.error("echec_vision user=%s type=%s", user.username, type(e).__name__)
+        raise HTTPException(503, "Modèle de vision indisponible ou trop lent") from e
+    log.info("description user=%s duree=%.1fs", user.username, res.trace["total_s"])
     return res
+
+
+AgentDep = Annotated[Agent, Depends(agent_dep)]
+
+
+@app.get("/equipment")
+def equipment(user: UserDep) -> list[Equipment]:
+    return [e for e in load_equipment().values() if e.visible_to(user.groups)]
+
+
+@app.post("/agent/ask")
+def agent_ask(req: AgentRequest, user: UserDep, s: SettingsDep, agent: AgentDep) -> AgentReply:
+    check_question(req.question, None, user, s)
+    return answer(lambda: agent.ask(req.question, user.username, req.equipment_id), user)
+
+
+@app.post("/agent/ask-photo")
+def agent_photo(user: UserDep, s: SettingsDep, agent: AgentDep, photo: Annotated[UploadFile, File()],
+                question: Annotated[str, Form(min_length=3)], equipment_id: Annotated[str | None, Form()] = None) -> AgentReply:
+    check_question(question, None, user, s)
+    img = received_photo(photo)
+
+    def run() -> AgentReply:
+        reply = agent.ask(question, user.username, equipment_id, read_text(img))
+        if not reply.equipment_id and not reply.answer.citations:  # équipement non établi : figures proches et précision
+            reply.answer = agent.rag.ask_photo(question, img, user.groups)
+        return reply
+    return answer(run, user)
+
+
+@app.post("/agent/{thread_id}/decision")
+def agent_decision(thread_id: str, req: DecisionRequest, user: UserDep, agent: AgentDep) -> AgentReply:
+    """Seul point d'entrée capable d'approuver : il exige l'empreinte du brouillon affiché."""
+    try:
+        reply = agent.decide(thread_id, user.username, req.approved, req.digest)
+    except DecisionError as e:
+        raise HTTPException(409, str(e)) from e
+    except Exception as e:
+        log.error("echec_decision user=%s type=%s", user.username, type(e).__name__)
+        raise HTTPException(503, "Service de maintenance indisponible") from e
+    log.info("decision user=%s approuve=%s ticket=%s", user.username, req.approved, (reply.ticket or {}).get("id"))
+    return reply
+
+
+@app.get("/equipment/{equipment_id}/{kind}")
+def equipment_records(equipment_id: str, kind: Literal["history", "tickets"], user: UserDep, agent: AgentDep) -> list[dict]:
+    tool = "get_equipment_history" if kind == "history" else "get_open_tickets"
+    try:
+        return agent.tools.call(user.username, tool, equipment_id=equipment_id)["items"]
+    except ToolRefused as e:
+        raise HTTPException(404, "Équipement introuvable") from e
+    except Exception as e:
+        raise HTTPException(503, "Service de maintenance indisponible") from e
+
+
+# --- Discord : le bot prouve son identité par un secret, l'utilisateur par un code obtenu une fois connecté ---
+@lru_cache
+def links_dep() -> Links:
+    return Links(ROOT / "data" / "links.db")
+
+
+LinksDep = Annotated[Links, Depends(links_dep)]
+
+
+def bot_only(s: SettingsDep, x_bot_secret: Annotated[str, Header()] = "") -> None:
+    if not hmac.compare_digest(x_bot_secret.encode(), s.bot_secret.encode()):
+        raise HTTPException(401, "Accès refusé")
+
+
+class LinkRequest(BaseModel):
+    chat_id: int
+    code: str = ""
+
+
+@app.post("/chat/code")
+def chat_code(user: UserDep, links: LinksDep) -> dict:
+    return {"code": links.new_code(user.username), "minutes": 10}
+
+
+@app.post("/chat/link", dependencies=[Depends(bot_only)])
+def chat_link(req: LinkRequest, links: LinksDep) -> dict:
+    failed = _failed[f"chat:{req.chat_id}"]
+    if over_limit(failed, 5, 600):
+        raise HTTPException(429, "Trop d'essais")
+    username = links.link(req.chat_id, req.code)
+    if not username:
+        failed.append(time.monotonic())
+        raise HTTPException(403, "Code refusé")
+    return {"username": username}
+
+
+@app.post("/chat/session", dependencies=[Depends(bot_only)])
+def chat_session(req: LinkRequest, links: LinksDep, s: SettingsDep) -> dict:
+    username = links.user(req.chat_id)
+    if username not in auth.USERS:
+        raise HTTPException(404, "Compte non lié")
+    return {"access_token": auth.session_token(username, s, 5)}

@@ -24,7 +24,11 @@ def login(username: str, password: str, s: Settings) -> str | None:
     ok = hmac.compare_digest(password.encode(), s.demo_password.encode())
     if not ok or username not in USERS:
         return None
-    exp = datetime.now(timezone.utc) + timedelta(minutes=s.token_minutes)
+    return session_token(username, s, s.token_minutes)
+
+
+def session_token(username: str, s: Settings, minutes: int) -> str:
+    exp = datetime.now(timezone.utc) + timedelta(minutes=minutes)
     return jwt.encode({"sub": username, "exp": exp}, s.jwt_secret, algorithm="HS256")
 
 

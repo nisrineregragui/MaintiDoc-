@@ -1,0 +1,8 @@
+equipment_id;nom;famille;document_id;site
+POMPE-01;Pompe de circulation Etanorm-RX;pompe;P12;Atelier A
+POMPE-02;Pompe de relevage KGE;pompe;P05;Station de relevage
+POMPE-03;Pompe de process CombiNorm;pompe;P07;Atelier B
+POMPE-04;Pompe de chauffage Atmos GIGA-NHT;pompe;P17;Chaufferie
+COMP-01;Compresseur a vis LS90;compresseur;C04;Local air comprime
+COMP-02;Compresseur mobile 1600H;compresseur;C05;Parc exterieur
+COMP-03;Compresseur Lacme 462550;compresseur;C20;Atelier A
