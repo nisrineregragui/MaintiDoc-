@@ -1,0 +1,9 @@
+*
+!pyproject.toml
+!requirements-docker.lock
+!src
+!prompts
+!ui
+!corpus/*.csv
+**/__pycache__
+**/*.egg-info

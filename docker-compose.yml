@@ -1,4 +1,15 @@
 name: maintidoc-app
+
+# Par défaut seul Qdrant démarre (utilisation avec scripts/start.ps1).
+# Application complète en conteneurs : docker compose --profile app up -d --build
+# Avec le bot Discord :              docker compose --profile app --profile bot up -d
+x-app: &app
+  image: maintidoc-app:0.4.0
+  build: .
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 services:
   qdrant:
     image: qdrant/qdrant:v1.16.2
@@ -6,6 +17,62 @@ services:
     volumes: ["qdrant_data:/qdrant/storage"]
     mem_limit: 1g
     restart: unless-stopped
+
+  mcp:
+    <<: *app
+    profiles: [app]
+    command: python -m maintidoc.mcp_server
+    environment: &secrets
+      MAINTIDOC_JWT_SECRET: ${MAINTIDOC_JWT_SECRET:-}
+      MAINTIDOC_DEMO_PASSWORD: ${MAINTIDOC_DEMO_PASSWORD:-}
+      MAINTIDOC_MCP_SECRET: ${MAINTIDOC_MCP_SECRET:-}
+      MAINTIDOC_BOT_SECRET: ${MAINTIDOC_BOT_SECRET:-}
+      MAINTIDOC_MCP_HOST: 0.0.0.0
+    volumes: ["mcp_data:/app/data"]
+    mem_limit: 512m
+
+  api:
+    <<: *app
+    profiles: [app]
+    command: uvicorn maintidoc.api:app --host 0.0.0.0 --port 8000
+    environment:
+      <<: *secrets
+      MAINTIDOC_QDRANT_URL: http://qdrant:6333
+      MAINTIDOC_MCP_URL: http://mcp:8100/mcp
+      MAINTIDOC_OLLAMA_URL: http://host.docker.internal:11434  # Ollama reste sur la machine hôte
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - api_data:/app/data
+      - ./data/figures:/app/data/figures:ro
+      - ./data/models:/app/data/models:ro
+      - ./corpus/pdf:/app/corpus/pdf:ro
+    depends_on: [qdrant, mcp]
+    mem_limit: 3g
+
+  ui:
+    <<: *app
+    profiles: [app]
+    command: streamlit run ui/app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true --browser.gatherUsageStats false
+    environment:
+      MAINTIDOC_API_URL: http://api:8000
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: [api]
+    mem_limit: 512m
+
+  bot:
+    <<: *app
+    profiles: [bot]
+    command: python -m maintidoc.bot
+    environment:
+      <<: *secrets
+      MAINTIDOC_API_URL: http://api:8000
+      MAINTIDOC_DISCORD_TOKEN: ${MAINTIDOC_DISCORD_TOKEN:-}
+    depends_on: [api]
+    mem_limit: 256m
+
 volumes:
   qdrant_data:
     name: maintidoc_qdrant_data
+  mcp_data:
+  api_data:
