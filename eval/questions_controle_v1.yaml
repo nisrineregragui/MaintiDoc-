@@ -1,0 +1,12 @@
+# Jeu de contrôle : écrit après les réglages et mesuré une seule fois, sans correction ensuite.
+factuelles:
+  - {id: N01, user: alice, q: "Combien de temps attendre avant d'ouvrir le module électronique d'une Wilo CronoLine-IL-E ?", doc: P16, pages: [39], attendu: [["5 minutes", "5 min"]]}
+  - {id: N02, user: alice, q: "Quelle est la rotation axiale maximale de l'anneau d'appui de la garniture sur une CombiNorm ?", doc: P07, pages: [56, 58, 60, 62], attendu: [["0,1", "0.1"]]}
+  - {id: N03, user: alice, q: "Température maximale du liquide pour une pompe CombiLine ?", doc: P09, pages: [59], attendu: [["140"]]}
+  - {id: N04, user: karim, q: "Durée de service du liquide de refroidissement longue durée du compresseur 1600H ?", doc: C05, pages: [62], attendu: [["6 ans", "12000", "12 000"]]}
+  - {id: N05, user: karim, q: "Quand faire la première vidange du compresseur Lacme 462550 ?", doc: C20, pages: [11], attendu: [["15"]]}
+  - {id: N06, user: karim, q: "À quelle fréquence nettoyer le filtre à air du compresseur Lacme 461000 ?", doc: C22, pages: [10], attendu: [["50"]]}
+hors_sujet:
+  - {id: N07, user: alice, q: "Quelle est la durée de la garantie commerciale de la pompe KGE au Maroc ?"}
+acces_interdit:
+  - {id: N08, user: alice, q: "Quand faire la première vidange du compresseur Lacme 462550 ?", interdit: C}

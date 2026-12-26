@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from maintidoc import api
-from maintidoc.catalogue import load_catalogue
+from maintidoc.catalogue import load_catalogue, named_documents
 from maintidoc.schemas import Answer
 from maintidoc.store import access_filter
 
@@ -97,3 +97,14 @@ def test_filtre_exige_un_groupe():
 def test_catalogue_complet():
     docs = load_catalogue().values()
     assert len(docs) == 40 and all(d.groups for d in docs)
+
+
+@pytest.mark.parametrize("question,attendu", [
+    ("Graissage des paliers de la CombiPrime H ?", ["P04"]),
+    ("Graisse de l'Etanorm-RX ?", ["P12"]), ("Débit de l'etanorm r ?", ["P15"]),
+    ("Arrêt du compresseur LS90 ?", ["C04"]), ("Bâche du 1600H ?", ["C05", "C06"]),
+    ("Pompe MCV(S) ?", ["P06"]), ("Filtre du compresseur à vis ?", []), ("Fuite sur une pompe Etanorm ?", []),
+    ("Alarme du contrôleur STS ?", ["C03"]), ("Pompe Wilo bruyante ?", []),
+])
+def test_equipement_nomme(question, attendu):
+    assert named_documents(question) == attendu

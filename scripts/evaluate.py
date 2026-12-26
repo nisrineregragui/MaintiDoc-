@@ -1,4 +1,4 @@
-"""Évalue la recherche puis les réponses. Usage : evaluate.py retrieval | answers [N/M]
+"""Évalue la recherche puis les réponses. Usage : evaluate.py retrieval | answers [N/M] [jeu de questions]
 
 answers 1/3 traite un tiers des questions, pour lancer des lots séparés."""
 import json
@@ -12,7 +12,8 @@ from maintidoc.config import ROOT, get_settings
 from maintidoc.rag import RagService
 from maintidoc.verify import norm
 
-sets = yaml.safe_load((ROOT / "eval" / "questions_v1.yaml").read_text(encoding="utf-8"))
+SET = sys.argv[3] if len(sys.argv) > 3 else "questions_v1"
+sets = yaml.safe_load((ROOT / "eval" / f"{SET}.yaml").read_text(encoding="utf-8"))
 s = get_settings()
 rag = RagService(s)
 OUT = ROOT / "data" / "eval"
@@ -24,10 +25,10 @@ def retrieval() -> None:
     for name, items in sets.items():
         for x in items:
             t0 = time.perf_counter()
-            docs = rag.retrieve(x["q"], USERS[x["user"]].groups)
+            docs = rag.retrieve(x["q"], USERS[x["user"]].groups, k=5)
             t.append(time.perf_counter() - t0)
             got = [(d.metadata["document_id"], d.metadata["page"]) for d in docs]
-            top = docs[0].metadata["score"]
+            top = docs[0].metadata["score"] if docs else 0.0
             if name == "factuelles":
                 rank = next((i for i, g in enumerate(got, 1) if g[0] == x["doc"] and g[1] in x["pages"]), 0)
                 ranks.append(rank)
@@ -47,7 +48,12 @@ def answers(part: str) -> None:
     todo = [(name, x) for name, items in sets.items() for x in items][k - 1::m]
     rows = []
     for name, x in todo:
-        r = rag.ask(x["q"], USERS[x["user"]].groups)
+        try:
+            r = rag.ask(x["q"], USERS[x["user"]].groups)
+        except Exception as e:  # une panne compte comme un échec et n'arrête pas la mesure
+            rows.append({"id": x["id"], "ok": False, "status": "erreur", "notes": [type(e).__name__]})
+            print(x["id"], "KO  erreur", type(e).__name__, flush=True)
+            continue
         cites = [(c.document_id, c.page) for c in r.citations]
         text = norm(r.answer)
         if name == "factuelles":
@@ -60,7 +66,8 @@ def answers(part: str) -> None:
         rows.append({"id": x["id"], "ok": ok, "status": r.status, "cites": cites, "answer": r.answer,
                      "notes": r.uncertainties, "s": r.trace["total_s"]})
         print(x["id"], "OK " if ok else "KO ", r.status, cites, f"{r.trace['total_s']}s", r.answer[:170].replace("\n", " "), r.uncertainties, flush=True)
-    (OUT / f"answers_{s.llm_model.replace(':', '-')}_{k}of{m}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"TOTAL {sum(r['ok'] for r in rows)}/{len(rows)}")
+    (OUT / f"answers_{SET}_{s.llm_model.replace(':', '-')}_{k}of{m}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
