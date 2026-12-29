@@ -2,7 +2,8 @@
 
 ```mermaid
 flowchart LR
-  UI[Streamlit] --> API[FastAPI]
+  UI[React] --> API[FastAPI]
+  ST[Streamlit, interface simple] --> API
   BOT[Bot Discord] --> API
   API --> AG[Agent LangGraph]
   AG --> RAG[Recherche et rédaction]

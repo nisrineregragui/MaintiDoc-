@@ -8,6 +8,7 @@ COPY src src
 RUN pip install --no-cache-dir --no-deps -e .
 COPY prompts prompts
 COPY ui ui
+COPY web/dist web/dist
 COPY corpus/*.csv corpus/
 RUN useradd --uid 1000 app && mkdir -p data && chown app data
 USER app

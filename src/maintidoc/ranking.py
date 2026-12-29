@@ -1,5 +1,6 @@
 """Fusion de plusieurs classements et reclassement par un petit reranker multilingue."""
 from functools import lru_cache
+from threading import Lock
 
 from langchain_core.documents import Document
 
@@ -21,8 +22,17 @@ def _model(name: str):
     return CrossEncoder(str(vision.MODELS / name), device="cpu", max_length=256, local_files_only=True)
 
 
+_loading = Lock()
+
+
+def load(name: str):
+    """Un seul chargement, même si deux demandes arrivent ensemble."""
+    with _loading:
+        return _model(name)
+
+
 def rerank(question: str, texts: list[str], name: str = "reranker") -> list[float]:
-    return _model(name).predict([(question, t) for t in texts], batch_size=16, show_progress_bar=False).tolist() if texts else []
+    return load(name).predict([(question, t) for t in texts], batch_size=16, show_progress_bar=False).tolist() if texts else []
 
 
 def available(name: str) -> bool:

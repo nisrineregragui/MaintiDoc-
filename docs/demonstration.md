@@ -2,7 +2,7 @@
 
 Utiliser `start.ps1`, pas le profil Docker `app`, trop lent sur ce PC.
 
-Avant : Docker Desktop ouvert, `scripts/start.ps1` lancé, une première question déjà posée (elle charge les modèles).
+Avant : Docker Desktop ouvert, `scripts/start.ps1` lancé, http://localhost:8000 ouvert, une première question déjà posée (elle charge les modèles).
 
 1. **Question documentaire** (alice) : « Au bout de combien d'heures renouveler la graisse de l'Etanorm-RX ? »
    Montrer la réponse (15 000 heures), puis la page 34 du manuel.

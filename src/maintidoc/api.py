@@ -1,23 +1,29 @@
 """API FastAPI : identité, droits, quota, questions et affichage des pages citées."""
 import hmac
+import json
 import logging
 import re
 import time
 from collections import defaultdict, deque
+from contextlib import asynccontextmanager
 from functools import lru_cache
+from threading import Thread
 from typing import Annotated, Literal
 
 import pymupdf
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Response, UploadFile
+from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import auth
 from .catalogue import PDF_DIR, Doc, Equipment, load_catalogue, load_equipment
 from .config import ROOT, Settings, get_settings
 from .links import Links
 from .mcp_client import ToolRefused
+from .plate import identify
 from .rag import RagService
+from .ranking import available, load
 from .agent import Agent, DecisionError
 from .schemas import AgentReply, AgentRequest, Answer, AskRequest, DecisionRequest, PhotoDescription
 from .vision import MAX_BYTES, BadImage, open_photo, read_text
@@ -27,7 +33,16 @@ log = logging.getLogger("maintidoc")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
-app = FastAPI(title="MaintiDoc", version="0.1.0")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Charge le reranker en arrière-plan : la première question n'attend pas (ou moins)."""
+    name = get_settings().reranker
+    if available(name):
+        Thread(target=load, args=(name,), daemon=True).start()
+    yield
+
+
+app = FastAPI(title="MaintiDoc", version="0.1.0", lifespan=lifespan)
 bearer = HTTPBearer(auto_error=False)
 _calls: dict[str, deque] = defaultdict(deque)
 _failed: dict[str, deque] = defaultdict(deque)
@@ -106,8 +121,8 @@ def page_image(document_id: str, page: int, user: UserDep) -> Response:
     with pymupdf.open(PDF_DIR / f"{document_id}.pdf") as pdf:
         if not 1 <= page <= len(pdf):
             raise HTTPException(404, "Page introuvable")
-        png = pdf[page - 1].get_pixmap(dpi=110).tobytes("png")
-    return Response(png, media_type="image/png", headers={"Cache-Control": "private, no-store"})
+        png, count = pdf[page - 1].get_pixmap(dpi=110).tobytes("png"), len(pdf)
+    return Response(png, media_type="image/png", headers={"Cache-Control": "private, no-store", "X-Page-Count": str(count)})
 
 
 @app.get("/figures/{element_id}")
@@ -129,6 +144,14 @@ def check_question(question: str, document_id: str | None, user: auth.User, s: S
         allowed_doc(document_id, user)
     calls = _calls[user.username]
     if over_limit(calls, s.questions_per_hour, 3600):
+        raise HTTPException(429, "Quota horaire atteint")
+    calls.append(time.monotonic())
+
+
+def light_quota(user: auth.User) -> None:
+    """Lectures sans modèle de rédaction : quota séparé, plus large."""
+    calls = _calls[f"lecture:{user.username}"]
+    if over_limit(calls, 300, 3600):
         raise HTTPException(429, "Quota horaire atteint")
     calls.append(time.monotonic())
 
@@ -165,6 +188,51 @@ def ask_photo(user: UserDep, s: SettingsDep, rag: Annotated[RagService, Depends(
     check_question(question, document_id, user, s)
     img = received_photo(photo)
     return answer(lambda: rag.ask_photo(question, img, user.groups, document_id), user)
+
+
+@app.post("/plate")
+def plate(user: UserDep, photo: Annotated[UploadFile, File()]) -> dict:
+    """Texte et champs lus sur une plaque, avec les équipements autorisés qui correspondent."""
+    light_quota(user)
+    img = received_photo(photo)
+    try:
+        return identify(read_text(img), user.groups)
+    except Exception as e:
+        log.error("echec_plaque user=%s type=%s", user.username, type(e).__name__)
+        raise HTTPException(503, "Lecture de la plaque indisponible") from e
+
+
+class SearchRequest(BaseModel):
+    question: str = Field(min_length=3)
+    document_id: str | None = None
+
+
+@app.post("/search")
+def search(req: SearchRequest, user: UserDep, s: SettingsDep, rag: Annotated[RagService, Depends(rag_dep)]) -> list[dict]:
+    """Passages des manuels, sans rédaction : l'utilisateur lit directement la source."""
+    if len(req.question) > s.max_question_chars:
+        raise HTTPException(422, f"Question limitée à {s.max_question_chars} caractères")
+    if req.document_id:
+        allowed_doc(req.document_id, user)
+    light_quota(user)
+    try:
+        docs = rag.retrieve(req.question, user.groups, [req.document_id] if req.document_id else None, k=6)
+    except Exception as e:
+        log.error("echec_recherche user=%s type=%s", user.username, type(e).__name__)
+        raise HTTPException(503, "Recherche indisponible") from e
+    keys = ("document_id", "titre", "fabricant", "modele", "page", "element_id")
+    return [{k: d.metadata[k] for k in keys} | {"text": d.page_content, "score": round(d.metadata["score"], 3)} for d in docs]
+
+
+@app.get("/overview")
+def overview(user: UserDep, s: SettingsDep) -> dict:
+    """Bilan des scénarios déjà joués, versions utilisées et rôles de démonstration."""
+    path = ROOT / "data" / "eval" / "scenarios_bilan.json"
+    res = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    cats = {k: v for k, v in res.items() if "total" in v}
+    return {"scenarios": cats, "reussis": sum(v["reussis"] for v in cats.values()), "total": sum(v["total"] for v in cats.values()),
+            "modeles": {"Rédaction": s.llm_model, "Vision": s.vlm_model, "Vecteurs": s.embed_model, "Reranker": s.reranker},
+            "roles": [u.model_dump() for u in auth.USERS.values()] if "responsables" in user.groups else [user.model_dump()]}
 
 
 @app.post("/describe-photo")
@@ -280,3 +348,8 @@ def chat_session(req: LinkRequest, links: LinksDep, s: SettingsDep) -> dict:
     if username not in auth.USERS:
         raise HTTPException(404, "Compte non lié")
     return {"access_token": auth.session_token(username, s, 5)}
+
+
+# Interface React, si elle a été construite (npm run build dans web/). Déclarée en dernier : les routes de l'API passent avant.
+if (ROOT / "web" / "dist").is_dir():
+    app.mount("/", StaticFiles(directory=ROOT / "web" / "dist", html=True), name="web")

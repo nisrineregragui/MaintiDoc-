@@ -37,7 +37,7 @@ docker compose up -d
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-Ouvrir http://localhost:8501. Le mot de passe des comptes est la valeur `MAINTIDOC_DEMO_PASSWORD` de `.env`.
+Ouvrir http://localhost:8000 (interface React). L'interface simple Streamlit reste sur http://localhost:8501. Le mot de passe des comptes est la valeur `MAINTIDOC_DEMO_PASSWORD` de `.env`.
 
 | Compte fictif | Groupe | Documents visibles |
 |---|---|---|
@@ -47,7 +47,10 @@ Ouvrir http://localhost:8501. Le mot de passe des comptes est la valeur `MAINTID
 
 Le bot Discord démarre avec le reste si `MAINTIDOC_DISCORD_TOKEN` est rempli dans `.env`. Mode d'emploi : `docs/guide_utilisateur.md`.
 
-Avec Docker (Ollama reste sur la machine) : `docker compose --profile app up -d`, et `--profile bot` en plus pour Discord.
+L'interface React est dans `web/` (Node 22 ou plus). `start.ps1` la construit si `web/dist` est absent ; après une modification :
+`cd web`, puis `npm run build`. En développement : `npm run dev` (port 5173).
+
+Avec Docker (Ollama reste sur la machine ; construire d'abord `web/dist`) : `docker compose --profile app up -d`, et `--profile bot` en plus pour Discord.
 
 Le reranker adapté se reconstruit avec `scripts/make_pairs.py` puis `scripts/train_reranker.py`. Sans lui, MaintiDoc garde l'ordre
 de la recherche vectorielle.

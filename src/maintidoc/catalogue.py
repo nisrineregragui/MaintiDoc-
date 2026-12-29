@@ -88,6 +88,8 @@ class Equipment(BaseModel):
     famille: str
     document_id: str
     site: str
+    type: str = ""
+    figure: str = ""  # figure du manuel montrée dans l'interface
 
     def visible_to(self, groups: list[str]) -> bool:
         return bool(set(groups) & set(FAMILY_GROUPS[self.famille]))
